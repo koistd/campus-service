@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Manager dashboard · Campus Service Desk{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="page-kicker mb-2">Operations overview</p>
+    <h1 class="page-title">Manager dashboard</h1>
+    <p class="page-description">Request volume, resolution performance, and SLA health at a glance.</p>
+  </div>
+  <a class="btn btn-outline-primary px-3 py-2" href="{% url 'audit_log' %}"><i class="bi bi-clock-history me-1" aria-hidden="true"></i> Audit history</a>
+</header>
+
+<section class="row g-3 mb-4" aria-label="Service metrics">
+  <div class="col-6 col-xl-3"><article class="card metric-card h-100"><span class="metric-icon metric-icon-blue"><i class="bi bi-inboxes" aria-hidden="true"></i></span><div><span class="metric-label">Total requests</span><strong class="metric-value">{{ metrics.total }}</strong></div></article></div>
+  <div class="col-6 col-xl-3"><article class="card metric-card metric-overdue h-100"><span class="metric-icon metric-icon-red"><i class="bi bi-exclamation-circle" aria-hidden="true"></i></span><div><span class="metric-label">Currently overdue</span><strong class="metric-value">{{ metrics.overdue }}</strong></div></article></div>
+  <div class="col-6 col-xl-3"><article class="card metric-card h-100"><span class="metric-icon metric-icon-green"><i class="bi bi-shield-check" aria-hidden="true"></i></span><div><span class="metric-label">SLA compliance</span><strong class="metric-value">{{ metrics.sla_compliance }}<small>%</small></strong></div></article></div>
+  <div class="col-6 col-xl-3"><article class="card metric-card h-100"><span class="metric-icon metric-icon-violet"><i class="bi bi-stopwatch" aria-hidden="true"></i></span><div><span class="metric-label">Average resolution</span><strong class="metric-value metric-value-hours">{% if metrics.average_resolution_hours != None %}{{ metrics.average_resolution_hours }}<small> hrs</small>{% else %}—{% endif %}</strong></div></article></div>
+</section>
+
+<section class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <article class="card report-card h-100">
+      <div class="report-card-heading"><div><h2 class="h5 mb-1">Requests by status</h2><p class="small text-muted mb-0">Current distribution across the service workflow.</p></div><i class="bi bi-bar-chart-line text-primary" aria-hidden="true"></i></div>
+      <div class="report-chart"><canvas id="statusChart" aria-label="Bar chart of tickets grouped by status"></canvas></div>
+      <div id="chart-fallback" class="chart-unavailable" role="status" hidden><i class="bi bi-info-circle me-1" aria-hidden="true"></i>The chart library could not load. The status totals are still available beside it.</div>
+    </article>
+  </div>
+  <div class="col-lg-5">
+    <article class="card report-card h-100">
+      <div class="report-card-heading"><div><h2 class="h5 mb-1">Workflow summary</h2><p class="small text-muted mb-0">Requests in each stage.</p></div><i class="bi bi-list-check text-primary" aria-hidden="true"></i></div>
+      <div class="workflow-summary">
+        <div><span><i class="summary-dot dot-new"></i>New</span><strong>{{ metrics.new }}</strong></div>
+        <div><span><i class="summary-dot dot-assigned"></i>Assigned</span><strong>{{ metrics.assigned }}</strong></div>
+        <div><span><i class="summary-dot dot-progress"></i>In progress</span><strong>{{ metrics.in_progress }}</strong></div>
+        <div><span><i class="summary-dot dot-resolved"></i>Resolved</span><strong>{{ metrics.resolved }}</strong></div>
+        <div><span><i class="summary-dot dot-closed"></i>Closed</span><strong>{{ metrics.closed }}</strong></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="card queue-table-card">
+  <div class="section-heading">
+    <div><h2 class="h5 mb-1">Recent requests</h2><p class="small text-muted mb-0">Latest activity across the campus service desk.</p></div>
+    <a class="btn btn-sm btn-quiet" href="{% url 'staff_queue' %}">Open queue <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Request</th><th>Student</th><th>Priority</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for ticket in recent_tickets %}
+        <tr><td><a class="ticket-title" href="{% url 'ticket_detail' ticket.pk %}">#{{ ticket.pk }} · {{ ticket.title }}</a><div class="small text-muted mt-1">{{ ticket.category.name }}</div></td><td>{{ ticket.student.get_full_name|default:ticket.student.username }}</td><td><span class="priority-badge priority-{{ ticket.priority|lower }}">{{ ticket.get_priority_display }}</span></td><td><span class="status-badge status-{{ ticket.status|lower }}"><span class="status-indicator"></span>{{ ticket.get_status_display }}</span></td></tr>
+      {% empty %}
+        <tr><td colspan="4"><div class="empty-state queue-empty"><span class="empty-state-icon"><i class="bi bi-inbox" aria-hidden="true"></i></span><h3 class="h6">No requests yet</h3><p class="text-muted mb-0">New student requests will appear here.</p></div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+{{ chart_labels|json_script:"status-labels" }}
+{{ chart_values|json_script:"status-values" }}
+<script>
+  const chartCanvas = document.getElementById("statusChart");
+  if (typeof Chart === "undefined") {
+    document.getElementById("chart-fallback").hidden = false;
+  } else {
+    const statusLabels = JSON.parse(document.getElementById("status-labels").textContent);
+    const statusValues = JSON.parse(document.getElementById("status-values").textContent);
+    new Chart(chartCanvas, {
+      type: "bar",
+      data: { labels: statusLabels, datasets: [{ label: "Requests", data: statusValues, backgroundColor: ["#64748b", "#6688cf", "#e7b554", "#48a98d", "#3156a6"], borderRadius: 7, maxBarThickness: 46 }] },
+      options: { maintainAspectRatio: false, responsive: true, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#edf0f5" } } } }
+    });
+  }
+</script>
+{% endblock %}

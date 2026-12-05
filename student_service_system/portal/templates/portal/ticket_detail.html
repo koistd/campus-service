@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Request #{{ ticket.pk }} · Campus Service Desk{% endblock %}
+{% block content %}
+<a class="back-link" href="{% if user.role == 'STUDENT' %}{% url 'my_tickets' %}{% else %}{% url 'staff_queue' %}{% endif %}">
+  <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to requests
+</a>
+<header class="detail-header">
+  <div>
+    <p class="page-kicker mb-2">Request #{{ ticket.pk }} · {{ ticket.category.name }}</p>
+    <h1 class="page-title">{{ ticket.title }}</h1>
+    <p class="page-description">Submitted {{ ticket.created_at|date:"M j, Y · g:i A" }}</p>
+  </div>
+  <span class="status-badge status-{{ ticket.status|lower }} detail-status"><span class="status-indicator"></span>{{ ticket.get_status_display }}</span>
+</header>
+
+<section class="card workflow-card mb-4" aria-label="Request progress">
+  <div class="workflow-topline"><h2 class="h6 mb-0">Request progress</h2><span class="small text-muted">Updates appear as the team works on your request.</span></div>
+  <ol class="workflow-steps">
+    {% for step in workflow_steps %}
+      <li class="workflow-step {% if step.is_complete %}complete{% elif step.is_current %}current{% endif %}" {% if step.is_current %}aria-current="step"{% endif %}>
+        <span class="step-marker">{% if step.is_complete %}<i class="bi bi-check-lg" aria-hidden="true"></i>{% else %}{{ forloop.counter }}{% endif %}</span>
+        <span class="step-label">{{ step.label }}</span>
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<div class="row g-4 align-items-start">
+  <div class="col-lg-8">
+    <section class="card ticket-overview-card mb-4">
+      <div class="ticket-facts">
+        <div><span class="fact-label">Priority</span><span class="priority-badge priority-{{ ticket.priority|lower }}">{{ ticket.get_priority_display }}</span></div>
+        <div><span class="fact-label">Due date</span><strong>{{ ticket.due_date|date:"M j, Y" }}</strong><span class="small text-muted">{{ ticket.due_date|date:"g:i A" }}</span></div>
+        <div><span class="fact-label">Assigned to</span><strong>{% if ticket.assignee %}{{ ticket.assignee.get_full_name|default:ticket.assignee.username }}{% else %}Not assigned yet{% endif %}</strong></div>
+        {% if user.role != 'STUDENT' %}<div><span class="fact-label">Requested by</span><strong>{{ ticket.student.get_full_name|default:ticket.student.username }}</strong></div>{% endif %}
+      </div>
+      <div class="ticket-description">
+        <h2 class="h6">Request details</h2>
+        <p>{{ ticket.description }}</p>
+      </div>
+      {% if ticket.resolution_note %}
+        <div class="resolution-note"><span class="summary-icon summary-icon-green"><i class="bi bi-check2-circle" aria-hidden="true"></i></span><div><h2 class="h6 mb-1">Resolution note</h2><p class="mb-0">{{ ticket.resolution_note }}</p></div></div>
+      {% endif %}
+    </section>
+
+    <section class="card conversation-card">
+      <div class="section-heading conversation-heading">
+        <div><h2 class="h5 mb-1">Conversation</h2><p class="small text-muted mb-0">Keep request-related updates together.</p></div>
+        <span class="summary-icon summary-icon-blue"><i class="bi bi-chat-left-text" aria-hidden="true"></i></span>
+      </div>
+      <div class="conversation-list">
+        {% for comment in ticket.comments.all %}
+          <article class="conversation-entry">
+            <span class="comment-avatar" aria-hidden="true">{{ comment.user.first_name|default:comment.user.username|slice:":1"|upper }}</span>
+            <div class="conversation-content">
+              <div class="conversation-meta"><strong>{{ comment.user.get_full_name|default:comment.user.username }}</strong><time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:"M j · g:i A" }}</time></div>
+              <p>{{ comment.text }}</p>
+            </div>
+          </article>
+        {% empty %}
+          <div class="conversation-empty"><i class="bi bi-chat-square-dots" aria-hidden="true"></i><span>No updates yet. Add a comment if you have more information to share.</span></div>
+        {% endfor %}
+      </div>
+      <form method="post" class="comment-form">
+        {% csrf_token %}
+        <label class="form-label" for="{{ form.text.id_for_label }}">Add an update</label>
+        {{ form.text }}
+        {% for error in form.text.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+          <span class="small text-muted"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Keep comments relevant to this request.</span>
+          <button class="btn btn-primary px-3" type="submit"><i class="bi bi-send me-1" aria-hidden="true"></i> Add comment</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <aside class="col-lg-4">
+    <section class="card activity-card">
+      <div class="section-heading activity-heading"><div><h2 class="h6 mb-1">Activity history</h2><p class="small text-muted mb-0">A record of status changes.</p></div><i class="bi bi-clock-history text-primary fs-5" aria-hidden="true"></i></div>
+      <div class="activity-timeline">
+        {% for entry in ticket.audit_logs.all %}
+          <article class="activity-entry">
+            <span class="activity-marker"><i class="bi bi-dot" aria-hidden="true"></i></span>
+            <div><p>{{ entry.action }}</p><time datetime="{{ entry.timestamp|date:'c' }}">{{ entry.timestamp|date:"M j, Y · g:i A" }}</time>{% if entry.changed_by %}<span class="activity-author">{{ entry.changed_by.get_full_name|default:entry.changed_by.username }}</span>{% endif %}</div>
+          </article>
+        {% empty %}
+          <p class="small text-muted mb-0">No activity has been recorded yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+    {% if user.role == 'STUDENT' %}
+      <div class="request-privacy mt-3"><i class="bi bi-shield-lock" aria-hidden="true"></i><span>Request details are visible only to you and authorized campus staff.</span></div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

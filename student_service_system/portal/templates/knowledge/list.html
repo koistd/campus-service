@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Help center · Campus Service Desk{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="page-kicker mb-2">Campus support / resources</p>
+    <h1 class="page-title">Help center</h1>
+    <p class="page-description">Straightforward guides for common campus questions.</p>
+  </div>
+  {% if user.role == 'STAFF' or user.role == 'ADMIN' %}
+    <a class="btn btn-primary px-3 py-2" href="{% url 'knowledge_create' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> New guide</a>
+  {% endif %}
+</header>
+
+<form method="get" class="card help-search mb-4" role="search">
+  <label class="form-label" for="help-search">Search help articles</label>
+  <div class="input-group">
+    <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+    <input class="form-control" id="help-search" name="q" value="{{ query }}" placeholder="Try Wi-Fi, ID card, or request updates">
+    <button class="btn btn-primary" type="submit">Search</button>
+    {% if query %}<a class="btn btn-outline-secondary" href="{% url 'knowledge_list' %}">Clear</a>{% endif %}
+  </div>
+</form>
+
+<div class="row g-3">
+{% for article in articles %}
+  <div class="col-md-6">
+    <article class="card guide-card h-100">
+      <div class="guide-card-top"><span class="guide-card-icon"><i class="bi bi-journal-text" aria-hidden="true"></i></span><span class="small text-muted">Campus guide</span></div>
+      <h2 class="h5 guide-title">{{ article.title }}</h2>
+      <p class="guide-meta"><i class="bi bi-person-circle me-1" aria-hidden="true"></i>{{ article.author.get_full_name|default:article.author.username }} <span aria-hidden="true">·</span> Updated {{ article.updated_at|date:"M j, Y" }}</p>
+      <div class="guide-body">{{ article.body }}</div>
+      {% if user.role == 'STAFF' or user.role == 'ADMIN' %}
+        <div class="guide-actions">
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'knowledge_update' article.pk %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit</a>
+          <form method="post" action="{% url 'knowledge_delete' article.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit" onclick="return confirm('Delete this guide?')"><i class="bi bi-trash3 me-1" aria-hidden="true"></i>Delete</button></form>
+        </div>
+      {% endif %}
+    </article>
+  </div>
+{% empty %}
+  <div class="col-12"><div class="card empty-state"><span class="empty-state-icon"><i class="bi bi-journal-x" aria-hidden="true"></i></span><h2 class="h5">{% if query %}No matching guides{% else %}No guides published yet{% endif %}</h2><p class="text-muted mb-0">{% if query %}Try another search term or clear your search.{% else %}Helpful campus articles will appear here when they are published.{% endif %}</p></div></div>
+{% endfor %}
+</div>
+{% endblock %}

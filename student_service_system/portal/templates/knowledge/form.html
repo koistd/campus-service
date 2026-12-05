@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} · Campus Service Desk{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'knowledge_list' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to help center</a>
+<header class="page-header">
+  <div><p class="page-kicker mb-2">Help center / editor</p><h1 class="page-title">{{ heading }}</h1><p class="page-description">Create a useful guide that students and campus staff can follow.</p></div>
+</header>
+<div class="row g-4 align-items-start">
+  <div class="col-lg-8">
+    <section class="card article-editor-card">
+      <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.title.id_for_label }}">Guide title</label>
+          {{ form.title }}
+          {% for error in form.title.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+          <div class="form-text">Use a short, descriptive title that is easy to search.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.body.id_for_label }}">Guide content</label>
+          {{ form.body }}
+          {% for error in form.body.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+          <div class="form-text">Write clear steps and avoid asking readers to share passwords or payment details.</div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary px-4" type="submit"><i class="bi bi-check2 me-1" aria-hidden="true"></i> Save guide</button>
+          <a class="btn btn-outline-secondary" href="{% url 'knowledge_list' %}">Cancel</a>
+        </div>
+      </form>
+    </section>
+  </div>
+  <aside class="col-lg-4">
+    <section class="card article-writing-tips">
+      <span class="guide-icon"><i class="bi bi-pencil-square" aria-hidden="true"></i></span>
+      <h2 class="h6 fw-bold">A helpful guide</h2>
+      <p class="small text-muted">Make it easy for someone to follow without needing extra context.</p>
+      <ul class="guidance-list mb-0">
+        <li><i class="bi bi-check2" aria-hidden="true"></i><span>Start with the problem it solves</span></li>
+        <li><i class="bi bi-check2" aria-hidden="true"></i><span>Use short, clear steps</span></li>
+        <li><i class="bi bi-check2" aria-hidden="true"></i><span>Explain when to contact support</span></li>
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}

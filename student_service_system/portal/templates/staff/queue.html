@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Request queue · Campus Service Desk{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="page-kicker mb-2">Staff workspace</p>
+    <h1 class="page-title">Request queue</h1>
+    <p class="page-description">Find the right request, keep it moving, and leave a clear update.</p>
+  </div>
+  <span class="queue-count"><i class="bi bi-inboxes me-1" aria-hidden="true"></i>{{ tickets|length }} matching</span>
+</header>
+
+<form method="get" class="card queue-filters mb-3">
+  <div class="queue-search">
+    <label class="form-label" for="queue-search">Search requests</label>
+    <div class="input-group">
+      <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+      <input class="form-control" id="queue-search" name="q" value="{{ query }}" placeholder="Title, details, student, or request #">
+    </div>
+  </div>
+  <div class="queue-filter">
+    <label class="form-label" for="status">Status</label>
+    <select class="form-select" id="status" name="status">
+      <option value="">All statuses</option>
+      {% for value,label in status_choices %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="queue-filter">
+    <label class="form-label" for="priority">Priority</label>
+    <select class="form-select" id="priority" name="priority">
+      <option value="">All priorities</option>
+      {% for value,label in priority_choices %}<option value="{{ value }}" {% if selected_priority == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="queue-filter-actions">
+    <button class="btn btn-primary" type="submit"><i class="bi bi-funnel me-1" aria-hidden="true"></i> Apply</button>
+    {% if query or selected_status or selected_priority %}<a class="btn btn-quiet" href="{% url 'staff_queue' %}">Clear</a>{% endif %}
+  </div>
+</form>
+
+<section class="card queue-table-card">
+  <div class="section-heading">
+    <div><h2 class="h5 mb-1">Requests</h2><p class="small text-muted mb-0">Update a request to advance it through the workflow.</p></div>
+    <span class="result-count">{{ tickets|length }} shown</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Request</th><th>Student</th><th>Priority</th><th>Status / action</th><th>Due</th></tr></thead>
+      <tbody>
+      {% for ticket in tickets %}
+      <tr>
+        <td><a class="ticket-title" href="{% url 'ticket_detail' ticket.pk %}">#{{ ticket.pk }} · {{ ticket.title }}</a><div class="small text-muted mt-1"><i class="bi bi-folder2-open me-1" aria-hidden="true"></i>{{ ticket.category.name }}</div></td>
+        <td><span class="student-name">{{ ticket.student.get_full_name|default:ticket.student.username }}</span><div class="small text-muted">{{ ticket.student.username }}</div></td>
+        <td><span class="priority-badge priority-{{ ticket.priority|lower }}">{{ ticket.get_priority_display }}</span></td>
+        <td>
+          <span class="status-badge status-{{ ticket.status|lower }}"><span class="status-indicator"></span>{{ ticket.get_status_display }}</span>
+          <div class="mt-2"><button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#status-update-{{ ticket.pk }}"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Update</button></div>
+        </td>
+        <td class="text-nowrap">{{ ticket.due_date|date:"M j, Y" }}<div class="small text-muted">{{ ticket.due_date|date:"g:i A" }}</div></td>
+      </tr>
+      {% empty %}
+        <tr><td colspan="5"><div class="empty-state queue-empty"><span class="empty-state-icon"><i class="bi bi-search" aria-hidden="true"></i></span><h3 class="h6">No matching requests</h3><p class="text-muted mb-0">Try changing your search or clearing one of the filters.</p></div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% for ticket in tickets %}
+<div class="modal fade" id="status-update-{{ ticket.pk }}" tabindex="-1" aria-labelledby="status-update-title-{{ ticket.pk }}" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" action="{% url 'update_ticket_status' ticket.pk %}">
+        {% csrf_token %}
+        <div class="modal-header">
+          <div><h2 class="modal-title fs-5" id="status-update-title-{{ ticket.pk }}">Update request #{{ ticket.pk }}</h2><p class="small text-muted mb-0">{{ ticket.title }}</p></div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          {% if status_error == "resolution_note_required" and status_error_ticket == ticket.pk|stringformat:"s" %}
+            <div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>A resolution note is required before closing a request.</div>
+          {% endif %}
+          <div class="mb-3">
+            <label class="form-label" for="status-{{ ticket.pk }}">Status</label>
+            <select class="form-select" id="status-{{ ticket.pk }}" name="status">
+              {% for value,label in status_choices %}<option value="{{ value }}" {% if ticket.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="assignee-{{ ticket.pk }}">Assignee</label>
+            <select class="form-select" id="assignee-{{ ticket.pk }}" name="assignee">
+              <option value="">Unassigned</option>
+              {% for member in staff_members %}<option value="{{ member.pk }}" {% if ticket.assignee_id == member.pk %}selected{% endif %}>{{ member.get_full_name|default:member.username }}</option>{% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="form-label" for="resolution-note-{{ ticket.pk }}">Resolution note</label>
+            <textarea class="form-control" id="resolution-note-{{ ticket.pk }}" name="resolution_note" rows="3" placeholder="Required before closing">{{ ticket.resolution_note }}</textarea>
+            <div class="form-text">A note is required before this request can be closed.</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1" aria-hidden="true"></i>Save update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}
+{% block scripts %}
+<script>
+  const statusModalId = new URLSearchParams(window.location.search).get("status_modal");
+  const statusModal = statusModalId ? document.getElementById(`status-update-${statusModalId}`) : null;
+  if (statusModal) bootstrap.Modal.getOrCreateInstance(statusModal).show();
+</script>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Audit history · Campus Service Desk{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="page-kicker mb-2">Operations / accountability</p>
+    <h1 class="page-title">Audit history</h1>
+    <p class="page-description">A searchable record of request creation and status changes.</p>
+  </div>
+  <a class="btn btn-quiet" href="{% url 'manager_dashboard' %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Dashboard</a>
+</header>
+
+<form method="get" class="card audit-search mb-3">
+  <label for="q" class="form-label">Find an event</label>
+  <div class="input-group">
+    <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+    <input class="form-control" id="q" name="q" value="{{ query }}" placeholder="Request number, title, action, or staff username">
+    <button class="btn btn-primary" type="submit">Search</button>
+    {% if query %}<a class="btn btn-outline-secondary" href="{% url 'audit_log' %}">Clear</a>{% endif %}
+  </div>
+</form>
+
+<section class="card queue-table-card">
+  <div class="section-heading">
+    <div><h2 class="h5 mb-1">Recorded events</h2><p class="small text-muted mb-0">Events are shown newest first.</p></div>
+    <span class="result-count">{{ logs|length }} events</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>When</th><th>Request</th><th>Event</th><th>Changed by</th></tr></thead>
+      <tbody>
+      {% for entry in logs %}
+        <tr><td class="text-nowrap">{{ entry.timestamp|date:"M j, Y" }}<div class="small text-muted">{{ entry.timestamp|date:"g:i A" }}</div></td><td><a class="ticket-title" href="{% url 'ticket_detail' entry.ticket_id %}">#{{ entry.ticket_id }} · {{ entry.ticket.title }}</a></td><td><span class="audit-action"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>{{ entry.action }}</span></td><td>{% if entry.changed_by %}{{ entry.changed_by.get_full_name|default:entry.changed_by.username }}{% else %}System{% endif %}</td></tr>
+      {% empty %}
+        <tr><td colspan="4"><div class="empty-state queue-empty"><span class="empty-state-icon"><i class="bi bi-clock-history" aria-hidden="true"></i></span><h3 class="h6">{% if query %}No matching events{% else %}No events recorded yet{% endif %}</h3><p class="text-muted mb-0">{% if query %}Try a different search term.{% else %}Request activity will appear here as work is recorded.{% endif %}</p></div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

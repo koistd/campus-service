@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Campus Service Desk{% endblock %}
+{% block body_class %}login-page{% endblock %}
+{% block content %}
+<div class="login-shell">
+  <header class="login-header">
+    <a class="login-brand text-decoration-none text-reset" href="{% url 'login' %}">
+      <span class="login-brand-mark" aria-hidden="true"><i class="bi bi-buildings-fill"></i></span>
+      <span>
+        <span class="login-brand-label d-block">STUDENT SERVICES</span>
+        <span class="login-brand-title">Campus Service Desk</span>
+      </span>
+    </a>
+    <span class="login-portal-tag"><i class="bi bi-lock-fill me-1" aria-hidden="true"></i> Secure campus access</span>
+  </header>
+
+  <main class="login-main" aria-labelledby="welcome-heading">
+    <section class="login-visual">
+      <div class="login-visual-content">
+        <p class="login-eyebrow">Here for your campus journey</p>
+        <h1 id="welcome-heading">Your campus.<br>Connected.</h1>
+        <p class="login-intro-copy">Get help with the services that keep student life moving. Submit a request, follow its progress, and find answers in one place.</p>
+        <div class="login-feature-row" aria-label="Portal features">
+          <span class="login-feature"><i class="bi bi-send-check" aria-hidden="true"></i> Easy requests</span>
+          <span class="login-feature"><i class="bi bi-activity" aria-hidden="true"></i> Clear updates</span>
+          <span class="login-feature"><i class="bi bi-book" aria-hidden="true"></i> Helpful guides</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="login-card" aria-labelledby="login-heading">
+      <div class="login-card-heading">
+        <div>
+          <h2 id="login-heading">Welcome back</h2>
+          <p class="login-card-subtitle">Sign in to your campus account to continue.</p>
+        </div>
+        <i class="bi bi-person-circle text-primary fs-4" aria-hidden="true"></i>
+      </div>
+      <form class="login-form" method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="login-error" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+          {{ form.username }}
+          {% for error in form.username.errors %}<div class="login-field-error">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+          {{ form.password }}
+          {% for error in form.password.errors %}<div class="login-field-error">{{ error }}</div>{% endfor %}
+        </div>
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="login-submit" type="submit">Sign in <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+      </form>
+
+      {% if demo_accounts %}
+      <div class="demo-access">
+        <div class="demo-access-heading"><span>Preview the demo</span><span>Local development only</span></div>
+        <div class="demo-account-list">
+          {% for account in demo_accounts %}
+            <button class="demo-account" type="button" data-demo-username="{{ account.username }}">
+              <strong>{{ account.label }}</strong><span>Fill demo login</span>
+            </button>
+          {% endfor %}
+        </div>
+        <p class="form-text mb-0 mt-2">Demo password: <code>{{ demo_password }}</code></p>
+      </div>
+      {% endif %}
+
+      <p class="login-register">New to the portal? <a href="{% url 'register' %}">Create a student account</a></p>
+    </section>
+  </main>
+  <footer class="login-footer">Student Service Request &amp; Resolution Management · Built for campus support</footer>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if demo_accounts %}
+<script>
+  document.querySelectorAll("[data-demo-username]").forEach((button) => {
+    button.addEventListener("click", () => {
+      document.getElementById("id_username").value = button.dataset.demoUsername;
+      document.getElementById("id_password").value = "{{ demo_password|escapejs }}";
+      document.getElementById("id_password").focus();
+    });
+  });
+</script>
+{% endif %}
+{% endblock %}

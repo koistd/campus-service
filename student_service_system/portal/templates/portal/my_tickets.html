@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}My requests · Campus Service Desk{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="page-kicker mb-2">Student workspace</p>
+    <h1 class="page-title">My requests</h1>
+    <p class="page-description">A clear view of what you’ve asked for and what happens next.</p>
+  </div>
+  <a class="btn btn-primary px-3 py-2" href="{% url 'submit_ticket' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> New request</a>
+</header>
+
+<section class="row g-3 mb-4" aria-label="Request summary">
+  <div class="col-12 col-sm-4">
+    <div class="summary-card">
+      <span class="summary-icon summary-icon-blue"><i class="bi bi-inboxes" aria-hidden="true"></i></span>
+      <div><span class="summary-label">All requests</span><strong class="summary-value">{{ metrics.total }}</strong></div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-4">
+    <div class="summary-card">
+      <span class="summary-icon summary-icon-amber"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+      <div><span class="summary-label">In progress</span><strong class="summary-value">{{ metrics.active }}</strong></div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-4">
+    <div class="summary-card">
+      <span class="summary-icon summary-icon-green"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+      <div><span class="summary-label">Completed</span><strong class="summary-value">{{ metrics.completed }}</strong></div>
+    </div>
+  </div>
+</section>
+
+<section class="card ticket-list-card">
+  <div class="section-heading">
+    <div>
+      <h2 class="h5 mb-1">Recent activity</h2>
+      <p class="small text-muted mb-0">Select a request to see its updates and conversation.</p>
+    </div>
+    <span class="result-count">{{ metrics.total }} total</span>
+  </div>
+  {% if tickets %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Request</th><th>Category</th><th>Priority</th><th>Status</th><th>Due date</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+      {% for ticket in tickets %}
+        <tr>
+          <td>
+            <a class="ticket-title" href="{% url 'ticket_detail' ticket.pk %}">#{{ ticket.pk }} · {{ ticket.title }}</a>
+            <div class="small text-muted mt-1">Submitted {{ ticket.created_at|date:"M j, Y" }}</div>
+          </td>
+          <td><span class="category-label"><i class="bi bi-folder2-open" aria-hidden="true"></i>{{ ticket.category.name }}</span></td>
+          <td><span class="priority-badge priority-{{ ticket.priority|lower }}">{{ ticket.get_priority_display }}</span></td>
+          <td><span class="status-badge status-{{ ticket.status|lower }}"><span class="status-indicator"></span>{{ ticket.get_status_display }}</span></td>
+          <td class="text-nowrap"><span>{{ ticket.due_date|date:"M j, Y" }}</span><div class="small text-muted">{{ ticket.due_date|date:"g:i A" }}</div></td>
+          <td><a href="{% url 'ticket_detail' ticket.pk %}" class="btn btn-sm btn-outline-secondary">Details <i class="bi bi-arrow-up-right ms-1" aria-hidden="true"></i></a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <span class="empty-state-icon"><i class="bi bi-inbox" aria-hidden="true"></i></span>
+    <h2 class="h5">Your request list is ready</h2>
+    <p class="text-muted mb-3">When you need help, send a request and track every update here.</p>
+    <a class="btn btn-primary" href="{% url 'submit_ticket' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Submit your first request</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

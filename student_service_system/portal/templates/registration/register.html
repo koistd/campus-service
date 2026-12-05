@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Create account · Campus Service Desk{% endblock %}
+{% block body_class %}register-page{% endblock %}
+{% block content %}
+<div class="row justify-content-center g-4 align-items-start">
+  <div class="col-lg-7 col-xl-6">
+    <section class="card register-card">
+      <header class="register-card-header">
+        <p class="page-kicker mb-2">Student access</p>
+        <h1>Create your account</h1>
+        <p>Set up your student profile to start and track service requests.</p>
+      </header>
+      <div class="register-card-body">
+        <form method="post">
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+          <div class="row g-3">
+            {% for field in form %}
+              <div class="{% if field.name == 'first_name' or field.name == 'last_name' %}col-sm-6{% else %}col-12{% endif %}">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+                {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+          <button class="btn btn-primary w-100 mt-4 py-2" type="submit">Create student account <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></button>
+        </form>
+        <p class="login-register mb-0">Already registered? <a href="{% url 'login' %}">Sign in</a></p>
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-4 col-xl-3">
+    <aside class="card p-4">
+      <span class="empty-state-icon mb-3 mx-0"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+      <h2 class="h5 fw-bold">Your account, your requests</h2>
+      <p class="text-muted small mb-3">Student accounts are open for self-registration. Your requests and conversations are private to your account.</p>
+      <div class="d-flex gap-3 py-2 border-top"><i class="bi bi-1-circle text-primary" aria-hidden="true"></i><span class="small">Create your student profile</span></div>
+      <div class="d-flex gap-3 py-2 border-top"><i class="bi bi-2-circle text-primary" aria-hidden="true"></i><span class="small">Submit a service request</span></div>
+      <div class="d-flex gap-3 py-2 border-top"><i class="bi bi-3-circle text-primary" aria-hidden="true"></i><span class="small">Follow updates in your dashboard</span></div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
