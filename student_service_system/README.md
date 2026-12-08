@@ -61,8 +61,16 @@ student_service_system/
 
 The project is prepared for a small Django deployment on PythonAnywhere's provider subdomain. It keeps SQLite for this demo-scale deployment and serves collected static files through PythonAnywhere's static-file mapping. For a larger production workload, move to a managed database such as PostgreSQL.
 
-1. Push or upload this project folder to your PythonAnywhere account. Keep the account's WSGI configuration private; do not commit its secret key.
-2. In a PythonAnywhere Bash console, create a Python 3.11 virtual environment, install `requirements.txt`, and create a persistent database directory outside the checkout:
+1. Push this repository to GitHub, then in a PythonAnywhere Bash console clone it:
+
+   ```bash
+   cd ~
+   git clone https://github.com/moniba3-cs/secure-ai-campus-assistant.git
+   cd ~/secure-ai-campus-assistant/student_service_system
+   ```
+
+   For an existing checkout, run `git pull` from the repository directory instead. Keep the account's WSGI configuration private; do not commit its secret key.
+2. Create a Python 3.11 virtual environment, install `requirements.txt`, and create a persistent database directory outside the checkout:
 
    ```bash
    mkvirtualenv --python=/usr/bin/python3.11 student-service-venv
@@ -72,29 +80,45 @@ The project is prepared for a small Django deployment on PythonAnywhere's provid
    ```
 
    If you upload the folder under a different name or path, use that path in the next steps.
-3. Generate a unique secret key with `python -c "import secrets; print(secrets.token_urlsafe(50))"`. In the PythonAnywhere Web tab, create a manual Django web app and select the virtual environment above. In its WSGI configuration file, set these environment variables before importing Django:
+3. Generate a unique secret key with `python -c "import secrets; print(secrets.token_urlsafe(50))"`. Keep it private. In the PythonAnywhere Web tab, create a manual Django web app using Python 3.11 and select the virtual environment above. Replace the WSGI file contents with the following, substituting your username, project path, and generated key:
 
    ```python
    import os
+   import sys
+
+   project_home = "/home/YOURUSERNAME/secure-ai-campus-assistant/student_service_system"
+   if project_home not in sys.path:
+       sys.path.insert(0, project_home)
+
+   os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings"
    os.environ["DJANGO_DEBUG"] = "0"
    os.environ["DJANGO_SECRET_KEY"] = "PASTE_YOUR_PRIVATE_GENERATED_KEY"
    os.environ["DJANGO_ALLOWED_HOSTS"] = "YOURUSERNAME.pythonanywhere.com"
    os.environ["DJANGO_CSRF_TRUSTED_ORIGINS"] = "https://YOURUSERNAME.pythonanywhere.com"
    os.environ["DJANGO_DB_PATH"] = "/home/YOURUSERNAME/data/student_service.sqlite3"
+
+   from django.core.wsgi import get_wsgi_application
+
+   application = get_wsgi_application()
    ```
 
-   Replace the username and secret placeholders. Then add the project directory to `sys.path`, set `DJANGO_SETTINGS_MODULE` to `config.settings`, and load `get_wsgi_application()` as shown in the WSGI file's Django template.
-4. In a Bash console, run the initial setup and create your real administrator:
+4. In a new Bash console, activate the virtual environment and export the same settings used by WSGI. Console commands do not inherit variables from the WSGI file, so these exports ensure migrations create the persistent database configured above:
 
    ```bash
    cd ~/secure-ai-campus-assistant/student_service_system
+   workon student-service-venv
+   export DJANGO_DEBUG=0
+   export DJANGO_SECRET_KEY='PASTE_THE_SAME_PRIVATE_GENERATED_KEY'
+   export DJANGO_ALLOWED_HOSTS='YOURUSERNAME.pythonanywhere.com'
+   export DJANGO_CSRF_TRUSTED_ORIGINS='https://YOURUSERNAME.pythonanywhere.com'
+   export DJANGO_DB_PATH='/home/YOURUSERNAME/data/student_service.sqlite3'
    python manage.py migrate
    python manage.py seed_initial_data
    python manage.py collectstatic --noinput
    python manage.py createsuperuser
    ```
 
-   Do **not** run `seed_demo_data` on the public deployment. It intentionally refuses to run with `DEBUG=0`, and its demo passwords are only for local testing.
+   Replace all placeholders with your actual values. Do **not** run `seed_demo_data` on the public deployment. It intentionally refuses to run with `DEBUG=0`, and its demo passwords are only for local testing.
 5. In the Web tab, set the source code and virtualenv paths. Add a static-files mapping from `/static/` to `/home/YOURUSERNAME/secure-ai-campus-assistant/student_service_system/staticfiles`, then reload the web app. Visit `https://YOURUSERNAME.pythonanywhere.com`, register a student account, and use the Django admin to assign real staff/admin roles.
 
 The production settings fail fast if the secret key or allowed-host list is missing, turn on HTTPS-only redirects and secure cookies when `DJANGO_DEBUG=0`, and allow a separate persistent SQLite path via `DJANGO_DB_PATH`. Bootstrap and Chart.js are loaded from public CDNs in the templates. Review Django's deployment checklist and verify the site after configuring the account.
