@@ -185,6 +185,9 @@ class PortalWorkflowTests(TestCase):
         self.assertContains(response, "Student Service Request")
         self.assertContains(response, 'placeholder="Enter your username"')
         self.assertContains(response, 'placeholder="Enter your password"')
+        self.assertContains(response, 'name="role"')
+        self.assertContains(response, "Staff")
+        self.assertContains(response, "Admin")
         self.assertContains(response, reverse("register"))
 
         response = self.client.post(
@@ -192,10 +195,36 @@ class PortalWorkflowTests(TestCase):
             {
                 "username": "student1",
                 "password": "Example-password-123",
+                "role": User.Role.STUDENT,
                 "next": reverse("my_tickets"),
             },
         )
         self.assertRedirects(response, reverse("my_tickets"))
+
+    def test_login_role_selection_requires_matching_account_role(self):
+        response = self.client.post(
+            reverse("login"),
+            {
+                "username": "staff1",
+                "password": "Example-password-123",
+                "role": User.Role.STAFF,
+                "next": reverse("staff_queue"),
+            },
+        )
+        self.assertRedirects(response, reverse("staff_queue"))
+
+        self.client.logout()
+        response = self.client.post(
+            reverse("login"),
+            {
+                "username": "student1",
+                "password": "Example-password-123",
+                "role": User.Role.STAFF,
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Invalid username, password, or portal selection")
+        self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_public_registration_creates_and_signs_in_student(self):
         page = self.client.get(reverse("register"))

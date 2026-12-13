@@ -16,7 +16,7 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Open `http://127.0.0.1:8000`. Student registration is open and signs students in immediately. `seed_demo_data` adds sample tickets and help articles plus local demo accounts for the Student, Staff, and Admin portal roles; all use `CampusDemo!2026`. The command refuses to run when `DEBUG=0`, and the demo shortcuts are only shown on the login screen in debug mode. Never use these demo credentials in a deployed environment. The Admin demo role can use manager pages but is not a Django superuser. Create actual Staff or Admin accounts through Django admin; set the portal role as needed.
+Open `http://127.0.0.1:8000`. Student registration is open and signs students in immediately. The shared login page lets users choose Student, Staff, or Admin; the selected role must match the account's assigned portal role. `seed_demo_data` adds sample tickets and help articles plus local demo accounts for the Student, Staff, and Admin portal roles; all use `CampusDemo!2026`. The command refuses to run when `DEBUG=0`, and demo autofill shortcuts are only shown on the login screen in debug mode. Never use these demo credentials in a deployed environment. The Admin demo role can use manager pages but is not a Django superuser. Create actual Staff or Admin accounts through Django admin; set the portal role as needed.
 
 To run tests or check the project:
 

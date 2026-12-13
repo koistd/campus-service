@@ -1,9 +1,9 @@
 DEMO_PASSWORD = "CampusDemo!2026"
 
 DEMO_ACCOUNTS = (
-    {"label": "Student", "username": "student.demo"},
-    {"label": "Staff", "username": "staff.demo"},
-    {"label": "Admin", "username": "admin.demo"},
+    {"label": "Student", "username": "student.demo", "role": "STUDENT"},
+    {"label": "Staff", "username": "staff.demo", "role": "STAFF"},
+    {"label": "Admin", "username": "admin.demo", "role": "ADMIN"},
 )
 
 DEMO_USERS = (

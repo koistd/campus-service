@@ -6,12 +6,13 @@ from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect, render
 
 from portal.demo import DEMO_ACCOUNTS, DEMO_PASSWORD
-from portal.forms import RegistrationForm
+from portal.forms import PortalAuthenticationForm, RegistrationForm
 from portal.models import User
 
 
 class PortalLoginView(LoginView):
     template_name = "registration/login.html"
+    authentication_form = PortalAuthenticationForm
     redirect_authenticated_user = True
 
     def get_form(self, form_class=None):
