@@ -18,14 +18,20 @@
 </section>
 
 <section class="row g-4 mb-4">
-  <div class="col-lg-7">
+  <div class="col-lg-6">
     <article class="card report-card h-100">
       <div class="report-card-heading"><div><h2 class="h5 mb-1">Requests by status</h2><p class="small text-muted mb-0">Current distribution across the service workflow.</p></div><i class="bi bi-bar-chart-line text-primary" aria-hidden="true"></i></div>
       <div class="report-chart"><canvas id="statusChart" aria-label="Bar chart of tickets grouped by status"></canvas></div>
-      <div id="chart-fallback" class="chart-unavailable" role="status" hidden><i class="bi bi-info-circle me-1" aria-hidden="true"></i>The chart library could not load. The status totals are still available beside it.</div>
     </article>
   </div>
-  <div class="col-lg-5">
+  <div class="col-lg-6">
+    <article class="card report-card h-100">
+      <div class="report-card-heading"><div><h2 class="h5 mb-1">Status distribution</h2><p class="small text-muted mb-0">Share of requests in each workflow stage.</p></div><i class="bi bi-pie-chart-fill text-primary" aria-hidden="true"></i></div>
+      <div class="report-chart"><canvas id="statusPieChart" aria-label="Pie chart of tickets grouped by status"></canvas></div>
+      <div id="pie-empty" class="chart-unavailable" role="status" hidden>No requests are available to chart yet.</div>
+    </article>
+  </div>
+  <div class="col-12">
     <article class="card report-card h-100">
       <div class="report-card-heading"><div><h2 class="h5 mb-1">Workflow summary</h2><p class="small text-muted mb-0">Requests in each stage.</p></div><i class="bi bi-list-check text-primary" aria-hidden="true"></i></div>
       <div class="workflow-summary">
@@ -36,6 +42,9 @@
         <div><span><i class="summary-dot dot-closed"></i>Closed</span><strong>{{ metrics.closed }}</strong></div>
       </div>
     </article>
+  </div>
+  <div class="col-12">
+    <div id="chart-fallback" class="chart-unavailable" role="status" hidden><i class="bi bi-info-circle me-1" aria-hidden="true"></i>The chart library could not load. The status totals are still available above.</div>
   </div>
 </section>
 
@@ -64,16 +73,28 @@
 {{ chart_values|json_script:"status-values" }}
 <script>
   const chartCanvas = document.getElementById("statusChart");
+  const pieCanvas = document.getElementById("statusPieChart");
   if (typeof Chart === "undefined") {
     document.getElementById("chart-fallback").hidden = false;
   } else {
     const statusLabels = JSON.parse(document.getElementById("status-labels").textContent);
     const statusValues = JSON.parse(document.getElementById("status-values").textContent);
+    const statusColors = ["#64748b", "#6688cf", "#e7b554", "#48a98d", "#3156a6"];
     new Chart(chartCanvas, {
       type: "bar",
-      data: { labels: statusLabels, datasets: [{ label: "Requests", data: statusValues, backgroundColor: ["#64748b", "#6688cf", "#e7b554", "#48a98d", "#3156a6"], borderRadius: 7, maxBarThickness: 46 }] },
+      data: { labels: statusLabels, datasets: [{ label: "Requests", data: statusValues, backgroundColor: statusColors, borderRadius: 7, maxBarThickness: 46 }] },
       options: { maintainAspectRatio: false, responsive: true, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#edf0f5" } } } }
     });
+    if (statusValues.reduce((total, value) => total + value, 0) > 0) {
+      new Chart(pieCanvas, {
+        type: "pie",
+        data: { labels: statusLabels, datasets: [{ label: "Requests", data: statusValues, backgroundColor: statusColors, borderColor: "#fff", borderWidth: 2 }] },
+        options: { maintainAspectRatio: false, responsive: true, plugins: { legend: { position: "bottom" } } }
+      });
+    } else {
+      pieCanvas.hidden = true;
+      document.getElementById("pie-empty").hidden = false;
+    }
   }
 </script>
 {% endblock %}

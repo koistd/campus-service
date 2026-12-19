@@ -124,6 +124,8 @@ class PortalWorkflowTests(TestCase):
         response = self.client.get(reverse("manager_dashboard"))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["metrics"]["total"], 1)
+        self.assertEqual(response.context["chart_values"], [1, 0, 0, 0, 0])
+        self.assertContains(response, 'id="statusPieChart"')
 
     def test_student_workspace_shows_summary_and_ticket_workflow(self):
         ticket = self.create_ticket()
