@@ -72,11 +72,12 @@
         <div class="demo-account-list">
           {% for account in demo_accounts %}
             <button class="demo-account" type="button" data-demo-username="{{ account.username }}" data-demo-role="{{ account.role }}">
-              <strong>{{ account.label }}</strong><span>Fill demo login</span>
+              <strong>{{ account.label }}</strong>
+              <span>Username: <code>{{ account.username }}</code></span>
+              <span>Password: <code>{{ demo_password }}</code></span>
             </button>
           {% endfor %}
         </div>
-        <p class="form-text mb-0 mt-2">Demo password: <code>{{ demo_password }}</code></p>
       </div>
       {% endif %}
 

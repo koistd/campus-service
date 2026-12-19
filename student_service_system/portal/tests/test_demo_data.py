@@ -11,9 +11,13 @@ class DemoDataCommandTests(TestCase):
         with override_settings(DEBUG=True):
             response = self.client.get("/accounts/login/")
             self.assertContains(response, "Local development only")
-            self.assertContains(response, DEMO_PASSWORD)
-            self.assertContains(response, 'data-demo-role="STAFF"')
-            self.assertContains(response, 'data-demo-role="ADMIN"')
+            for username in ("student.demo", "staff.demo", "admin.demo"):
+                self.assertContains(response, username)
+            self.assertContains(
+                response,
+                f"Password: <code>{DEMO_PASSWORD}</code>",
+                count=3,
+            )
 
         with override_settings(DEBUG=False):
             response = self.client.get("/accounts/login/")
