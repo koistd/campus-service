@@ -114,11 +114,12 @@ The project is prepared for a small Django deployment on PythonAnywhere's provid
    export DJANGO_DB_PATH='/home/YOURUSERNAME/data/student_service.sqlite3'
    python manage.py migrate
    python manage.py seed_initial_data
+   python manage.py seed_sample_data --confirm-production
    python manage.py collectstatic --noinput
    python manage.py createsuperuser
    ```
 
-   Replace all placeholders with your actual values. Do **not** run `seed_demo_data` on the public deployment. It intentionally refuses to run with `DEBUG=0`, and its demo passwords are only for local testing.
+   Replace all placeholders with your actual values. `seed_sample_data --confirm-production` adds fictional tickets and articles using inactive, passwordless sample identities. It does not create demo login accounts. Do **not** run `seed_demo_data` on the public deployment; its demo passwords are only for local testing.
 5. In the Web tab, set the source code and virtualenv paths. Add a static-files mapping from `/static/` to `/home/YOURUSERNAME/secure-ai-campus-assistant/student_service_system/staticfiles`, then reload the web app. Visit `https://YOURUSERNAME.pythonanywhere.com`, register a student account, and use the Django admin to assign real staff/admin roles.
 
 The production settings fail fast if the secret key or allowed-host list is missing, turn on HTTPS-only redirects and secure cookies when `DJANGO_DEBUG=0`, and allow a separate persistent SQLite path via `DJANGO_DB_PATH`. Bootstrap and Chart.js are loaded from public CDNs in the templates. Review Django's deployment checklist and verify the site after configuring the account.
