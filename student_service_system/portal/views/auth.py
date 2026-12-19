@@ -5,7 +5,12 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect, render
 
-from portal.demo import DEMO_ACCOUNTS, DEMO_PASSWORD
+from portal.demo import (
+    DEMO_ACCOUNTS,
+    DEMO_PASSWORD,
+    DEMO_STAFF_PASSWORD,
+    get_demo_admin_password,
+)
 from portal.forms import PortalAuthenticationForm, RegistrationForm
 from portal.models import User
 
@@ -24,8 +29,30 @@ class PortalLoginView(LoginView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["demo_accounts"] = DEMO_ACCOUNTS if settings.DEBUG else []
-        context["demo_password"] = DEMO_PASSWORD if settings.DEBUG else ""
+        demo_accounts = [
+            {**DEMO_ACCOUNTS[0], "password": DEMO_PASSWORD},
+        ]
+        if settings.DEBUG:
+            demo_accounts.extend(
+                [
+                    {
+                        "label": "Staff",
+                        "username": "staff",
+                        "role": User.Role.STAFF,
+                        "password": DEMO_STAFF_PASSWORD,
+                    },
+                    {
+                        "label": "Admin",
+                        "username": "admin",
+                        "role": User.Role.ADMIN,
+                        "password": get_demo_admin_password(),
+                    },
+                ]
+            )
+        context["demo_accounts"] = demo_accounts
+        context["demo_environment_label"] = (
+            "Local development only" if settings.DEBUG else "Student demo only"
+        )
         return context
 
 

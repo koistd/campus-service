@@ -12,11 +12,12 @@ python -m pip install -r requirements.txt
 python manage.py migrate
 python manage.py seed_initial_data
 python manage.py seed_demo_data
+python manage.py seed_demo
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Open `http://127.0.0.1:8000`. Student registration is open and signs students in immediately. The shared login page lets users choose Student, Staff, or Admin; the selected role must match the account's assigned portal role. `seed_demo_data` adds sample tickets and help articles plus local demo accounts for the Student, Staff, and Admin portal roles; all use `CampusDemo!2026`. The command refuses to run when `DEBUG=0`, and demo autofill shortcuts are only shown on the login screen in debug mode. Never use these demo credentials in a deployed environment. The Admin demo role can use manager pages but is not a Django superuser. Create actual Staff or Admin accounts through Django admin; set the portal role as needed.
+Open `http://127.0.0.1:8000`. Student registration is open and signs students in immediately. The shared login page lets users choose Student, Staff, or Admin; the selected role must match the account's assigned portal role. `seed_demo_data` adds sample tickets and help articles plus local `.demo` accounts. `seed_demo` creates the presentation accounts; with `DEBUG=True`, the login page displays Student, Staff, and Admin credentials. `DEMO_ADMIN_PASSWORD` can override the local Admin demo password; otherwise it defaults to `12345678` only in debug mode. Never use the Staff or Admin demo accounts on a public deployment. The Admin demo role is not a Django superuser. Create actual Staff or Admin accounts through Django admin with unique passwords.
 
 To run tests or check the project:
 
@@ -65,8 +66,8 @@ The project is prepared for a small Django deployment on PythonAnywhere's provid
 
    ```bash
    cd ~
-   git clone https://github.com/moniba3-cs/secure-ai-campus-assistant.git
-   cd ~/secure-ai-campus-assistant/student_service_system
+   git clone https://github.com/koistd/campus-service.git
+   cd ~/campus-service/student_service_system
    ```
 
    For an existing checkout, run `git pull` from the repository directory instead. Keep the account's WSGI configuration private; do not commit its secret key.
@@ -74,7 +75,7 @@ The project is prepared for a small Django deployment on PythonAnywhere's provid
 
    ```bash
    mkvirtualenv --python=/usr/bin/python3.11 student-service-venv
-   cd ~/secure-ai-campus-assistant/student_service_system
+   cd ~/campus-service/student_service_system
    pip install -r requirements.txt
    mkdir -p ~/data
    ```
@@ -86,7 +87,7 @@ The project is prepared for a small Django deployment on PythonAnywhere's provid
    import os
    import sys
 
-   project_home = "/home/YOURUSERNAME/secure-ai-campus-assistant/student_service_system"
+   project_home = "/home/YOURUSERNAME/campus-service/student_service_system"
    if project_home not in sys.path:
        sys.path.insert(0, project_home)
 
@@ -105,7 +106,7 @@ The project is prepared for a small Django deployment on PythonAnywhere's provid
 4. In a new Bash console, activate the virtual environment and export the same settings used by WSGI. Console commands do not inherit variables from the WSGI file, so these exports ensure migrations create the persistent database configured above:
 
    ```bash
-   cd ~/secure-ai-campus-assistant/student_service_system
+   cd ~/campus-service/student_service_system
    workon student-service-venv
    export DJANGO_DEBUG=0
    export DJANGO_SECRET_KEY='PASTE_THE_SAME_PRIVATE_GENERATED_KEY'
@@ -115,11 +116,12 @@ The project is prepared for a small Django deployment on PythonAnywhere's provid
    python manage.py migrate
    python manage.py seed_initial_data
    python manage.py seed_sample_data --confirm-production
+   python manage.py seed_demo
    python manage.py collectstatic --noinput
    python manage.py createsuperuser
    ```
 
-   Replace all placeholders with your actual values. `seed_sample_data --confirm-production` adds fictional tickets and articles using inactive, passwordless sample identities. It does not create demo login accounts. Do **not** run `seed_demo_data` on the public deployment; its demo passwords are only for local testing.
-5. In the Web tab, set the source code and virtualenv paths. Add a static-files mapping from `/static/` to `/home/YOURUSERNAME/secure-ai-campus-assistant/student_service_system/staticfiles`, then reload the web app. Visit `https://YOURUSERNAME.pythonanywhere.com`, register a student account, and use the Django admin to assign real staff/admin roles.
+   Replace all placeholders with your actual values. `seed_sample_data --confirm-production` adds fictional tickets and articles using inactive, passwordless sample identities. With `DEBUG=0`, `seed_demo` creates only the limited Student demo account; the login page does not display Staff or Admin accounts or credentials. Do **not** run `seed_demo_data` on the public deployment.
+5. In the Web tab, set the source code and virtualenv paths. Add a static-files mapping from `/static/` to `/home/YOURUSERNAME/campus-service/student_service_system/staticfiles`, then reload the web app. Visit `https://YOURUSERNAME.pythonanywhere.com`, register a student account, and use the Django admin to assign real staff/admin roles.
 
 The production settings fail fast if the secret key or allowed-host list is missing, turn on HTTPS-only redirects and secure cookies when `DJANGO_DEBUG=0`, and allow a separate persistent SQLite path via `DJANGO_DB_PATH`. Bootstrap and Chart.js are loaded from public CDNs in the templates. Review Django's deployment checklist and verify the site after configuring the account.

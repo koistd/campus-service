@@ -1,9 +1,13 @@
+import os
+
+from django.conf import settings
+
+
 DEMO_PASSWORD = "CampusDemo!2026"
+DEMO_STAFF_PASSWORD = "user@1234"
 
 DEMO_ACCOUNTS = (
     {"label": "Student", "username": "student.demo", "role": "STUDENT"},
-    {"label": "Staff", "username": "staff.demo", "role": "STAFF"},
-    {"label": "Admin", "username": "admin.demo", "role": "ADMIN"},
 )
 
 DEMO_USERS = (
@@ -11,6 +15,13 @@ DEMO_USERS = (
     ("staff.demo", "Morgan", "Lee", "staff.demo@campus.example", "STAFF"),
     ("admin.demo", "Casey", "Morgan", "admin.demo@campus.example", "ADMIN"),
 )
+
+
+def get_demo_admin_password():
+    return os.environ.get("DEMO_ADMIN_PASSWORD") or (
+        "12345678" if settings.DEBUG else None
+    )
+
 
 DEMO_TICKETS = (
     {

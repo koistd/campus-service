@@ -68,13 +68,13 @@
 
       {% if demo_accounts %}
       <div class="demo-access">
-        <div class="demo-access-heading"><span>Preview the demo</span><span>Local development only</span></div>
+        <div class="demo-access-heading"><span>Preview the demo</span><span>{{ demo_environment_label }}</span></div>
         <div class="demo-account-list">
           {% for account in demo_accounts %}
-            <button class="demo-account" type="button" data-demo-username="{{ account.username }}" data-demo-role="{{ account.role }}">
+            <button class="demo-account" type="button" data-demo-username="{{ account.username }}" data-demo-role="{{ account.role }}" data-demo-password="{{ account.password }}">
               <strong>{{ account.label }}</strong>
               <span>Username: <code>{{ account.username }}</code></span>
-              <span>Password: <code>{{ demo_password }}</code></span>
+              <span>Password: <code>{{ account.password }}</code></span>
             </button>
           {% endfor %}
         </div>
@@ -93,7 +93,7 @@
   document.querySelectorAll("[data-demo-username]").forEach((button) => {
     button.addEventListener("click", () => {
       document.getElementById("id_username").value = button.dataset.demoUsername;
-      document.getElementById("id_password").value = "{{ demo_password|escapejs }}";
+      document.getElementById("id_password").value = button.dataset.demoPassword;
       const selectedRole = document.querySelector(
         `[name="role"][value="${button.dataset.demoRole}"]`
       );
