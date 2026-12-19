@@ -41,17 +41,6 @@
         {% if form.non_field_errors %}
           <div class="login-error" role="alert">{{ form.non_field_errors }}</div>
         {% endif %}
-        <fieldset class="login-role-fieldset">
-          <legend class="form-label">Choose your portal</legend>
-          <div class="login-role-options">
-            {% for choice in form.role %}
-              <label class="login-role-option" for="{{ choice.id_for_label }}">
-                {{ choice.tag }}<span>{{ choice.choice_label }}</span>
-              </label>
-            {% endfor %}
-          </div>
-          {% for error in form.role.errors %}<div class="login-field-error">{{ error }}</div>{% endfor %}
-        </fieldset>
         <div class="mb-3">
           <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
           {{ form.username }}
@@ -71,7 +60,7 @@
         <div class="demo-access-heading"><span>Preview the demo</span><span>Local development only</span></div>
         <div class="demo-account-list">
           {% for account in demo_accounts %}
-            <button class="demo-account" type="button" data-demo-username="{{ account.username }}" data-demo-role="{{ account.role }}">
+            <button class="demo-account" type="button" data-demo-username="{{ account.username }}">
               <strong>{{ account.label }}</strong><span>Fill demo login</span>
             </button>
           {% endfor %}
@@ -93,10 +82,6 @@
     button.addEventListener("click", () => {
       document.getElementById("id_username").value = button.dataset.demoUsername;
       document.getElementById("id_password").value = "{{ demo_password|escapejs }}";
-      const selectedRole = document.querySelector(
-        `[name="role"][value="${button.dataset.demoRole}"]`
-      );
-      if (selectedRole) selectedRole.checked = true;
       document.getElementById("id_password").focus();
     });
   });

@@ -338,12 +338,6 @@ textarea.form-control { min-height: auto; }
 .login-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .login-card h2 { margin: 0; font-size: 1.48rem; font-weight: 740; letter-spacing: -.035em; }
 .login-card-subtitle { margin: 8px 0 25px; color: var(--muted); font-size: .86rem; }
-.login-role-fieldset { min-width: 0; margin: 0 0 19px; padding: 0; border: 0; }
-.login-role-fieldset legend { float: none; width: auto; margin-bottom: 8px; }
-.login-role-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-.login-role-option { display: flex; min-height: 42px; align-items: center; justify-content: center; gap: 6px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: #4a5870; cursor: pointer; font-size: .76rem; font-weight: 650; }
-.login-role-option:focus-within { border-color: #8ca5da; box-shadow: 0 0 0 3px rgb(49 86 166 / 12%); }
-.login-role-option input { margin: 0; accent-color: var(--accent); }
 .login-form .form-label { margin-bottom: 7px; font-size: .8rem; }
 .login-form input[type="text"], .login-form input[type="password"] { width: 100%; min-height: 48px; padding: 11px 13px; border: 1px solid #dce2ec; border-radius: 9px; background: #fff; color: var(--ink); font: inherit; }
 .login-form input::placeholder { color: #9aa4b4; }
