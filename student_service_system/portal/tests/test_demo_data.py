@@ -12,16 +12,15 @@ class DemoDataCommandTests(TestCase):
             response = self.client.get("/accounts/login/")
             self.assertContains(response, "Local development only")
             self.assertContains(response, DEMO_PASSWORD)
-            self.assertContains(response, 'data-demo-username="staff.demo"')
-            self.assertContains(response, 'data-demo-username="admin.demo"')
-            self.assertNotContains(response, 'name="role"')
+            self.assertContains(response, 'data-demo-role="STAFF"')
+            self.assertContains(response, 'data-demo-role="ADMIN"')
 
         with override_settings(DEBUG=False):
             response = self.client.get("/accounts/login/")
             self.assertNotContains(response, "Local development only")
             self.assertNotContains(response, DEMO_PASSWORD)
-            self.assertNotContains(response, 'data-demo-username="staff.demo"')
-            self.assertNotContains(response, 'data-demo-username="admin.demo"')
+            self.assertNotContains(response, 'data-demo-role="STAFF"')
+            self.assertNotContains(response, 'data-demo-role="ADMIN"')
 
     @override_settings(DEBUG=True)
     def test_seed_command_is_idempotent_and_creates_working_demo_accounts(self):

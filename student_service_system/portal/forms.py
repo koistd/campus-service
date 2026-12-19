@@ -1,7 +1,24 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.core.exceptions import ValidationError
 
 from portal.models import Category, Comment, KnowledgeArticle, Ticket, User
+
+
+class PortalAuthenticationForm(AuthenticationForm):
+    role = forms.ChoiceField(
+        choices=User.Role.choices,
+        initial=User.Role.STUDENT,
+        widget=forms.RadioSelect,
+    )
+
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+        if user.role != self.cleaned_data["role"]:
+            raise ValidationError(
+                "Invalid username, password, or portal selection.",
+                code="incorrect_role",
+            )
 
 
 class RegistrationForm(UserCreationForm):
